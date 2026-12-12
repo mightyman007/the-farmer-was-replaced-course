@@ -4056,7 +4056,7 @@ quick_print("with 4 hay:", slow)</code></pre>
 
   <h3>2. The complete reference script</h3>
   <div class="callout warn">
-    <strong>Tooling bootstrap first.</strong> This script uses <code>get_cost()</code>, dictionaries, lists, and <code>for</code> loops. On a brand-new save those language and tooling nodes do not exist yet, so buy them through the UI once: <strong>Loops, Variables, Operators, Senses, Functions, Lists, Dictionaries, Costs, Auto_Unlock</strong>. After that bootstrap, the script can automate the entire farming tree from a fresh <em>farming</em> reset. This is also how the community's full-automation runs work: the language stays, the farming tree resets.
+    <strong>Tooling bootstrap first.</strong> This script uses <code>get_cost()</code>, dictionaries, lists, and <code>for</code> loops. On a brand-new save those language and tooling nodes do not exist yet, so buy them through the UI once: <strong>Loops, Variables, Operators, Senses, Functions, Lists, Dictionaries, Costs, Auto_Unlock</strong>. After that bootstrap, the script can automate the entire farming tree from a fresh <em>farming</em> reset. This is also how the community's full-automation runs work: the language stays, the farming tree resets. The script itself starts with a 1×1 bootstrap that harvests hay and buys <strong>Expand</strong> and <strong>Plant</strong>, so it can start from the one-tile reset state.
   </div>
   <p>This is a conservative, single-drone version. It favors reliability over raw speed. It automates the core farming tree through Cactus and the first Speed/Fertilizer upgrades. The maze, megafarm, dinosaur, polyculture, and leaderboard targets are commented at the bottom of <code>TARGETS</code>, because those systems need supplies (Weird Substance, Gold, Bones) that the core farm does not produce. Read it as a map of the course; every section points back to a lesson.</p>
   <details>
@@ -4139,9 +4139,13 @@ def farm_pass():
                 if get_entity_type() == None:
                     plant(Entities.Bush)
             elif tile == 1:
-                set_ground_for(Entities.Carrot)
-                if get_entity_type() == None:
-                    plant(Entities.Carrot)
+                if num_unlocked(Unlocks.Carrots) > 0:
+                    set_ground_for(Entities.Carrot)
+                    if get_entity_type() == None:
+                        plant(Entities.Carrot)
+                else:
+                    if get_entity_type() == None:
+                        plant(Entities.Grass)
             else:
                 set_ground_for(Entities.Grass)
                 if get_entity_type() == None:
@@ -4311,7 +4315,25 @@ def unlock_tech(tech):
         if unlock(tech):
             return
 
+# ---------- 1x1 bootstrap ----------
+def bootstrap():
+    # A fresh farming reset starts on one tile with movement locked.
+    # Harvest hay, buy Expand (30 hay), then Plant (50 hay).
+    while num_unlocked(Unlocks.Expand) == 0:
+        if num_items(Items.Hay) < 30:
+            harvest()
+        else:
+            unlock(Unlocks.Expand)
+
+    while num_unlocked(Unlocks.Plant) == 0:
+        if num_items(Items.Hay) < 50:
+            harvest()
+        else:
+            unlock(Unlocks.Plant)
+
 # ---------- main ----------
+bootstrap()
+
 for tech in TARGETS:
     unlock_tech(tech)
 

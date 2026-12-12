@@ -74,9 +74,13 @@ def farm_pass():
                 if get_entity_type() == None:
                     plant(Entities.Bush)
             elif tile == 1:
-                set_ground_for(Entities.Carrot)
-                if get_entity_type() == None:
-                    plant(Entities.Carrot)
+                if num_unlocked(Unlocks.Carrots) > 0:
+                    set_ground_for(Entities.Carrot)
+                    if get_entity_type() == None:
+                        plant(Entities.Carrot)
+                else:
+                    if get_entity_type() == None:
+                        plant(Entities.Grass)
             else:
                 set_ground_for(Entities.Grass)
                 if get_entity_type() == None:
@@ -246,7 +250,25 @@ def unlock_tech(tech):
         if unlock(tech):
             return
 
+# ---------- 1x1 bootstrap ----------
+def bootstrap():
+    # A fresh farming reset starts on one tile with movement locked.
+    # Harvest hay, buy Expand (30 hay), then Plant (50 hay).
+    while num_unlocked(Unlocks.Expand) == 0:
+        if num_items(Items.Hay) < 30:
+            harvest()
+        else:
+            unlock(Unlocks.Expand)
+
+    while num_unlocked(Unlocks.Plant) == 0:
+        if num_items(Items.Hay) < 50:
+            harvest()
+        else:
+            unlock(Unlocks.Plant)
+
 # ---------- main ----------
+bootstrap()
+
 for tech in TARGETS:
     unlock_tech(tech)
 
